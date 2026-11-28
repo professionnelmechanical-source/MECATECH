@@ -6,11 +6,10 @@
   <meta name="theme-color" content="#090d16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>MecaTech Pro • Next-Gen</title>
-  <script src="https://jsdelivr.net" defer></script>
   <style>
     :root {
       --bg-dark: #090d16;
-      --card-bg: rgba(20, 28, 46, 0.85);
+      --card-bg: rgba(20, 28, 46, 0.88);
       --primary: #3b82f6;
       --accent: #f59e0b;
       --success: #10b981;
@@ -40,9 +39,8 @@
 
     .hidden { display: none !important; }
 
-    /* HEADER & PROFIL GAMIFIÉ */
     header {
-      background: rgba(9, 13, 22, 0.9);
+      background: rgba(9, 13, 22, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 14px 18px;
@@ -54,11 +52,7 @@
       align-items: center;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .brand h1 {
       font-size: 1.2rem;
@@ -78,12 +72,16 @@
       font-weight: 700;
     }
 
-    /* CONTENEUR & CARTES */
-    .container {
-      max-width: 600px;
-      margin: auto;
-      padding: 16px;
+    .admin-pill {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 800;
     }
+
+    .container { max-width: 600px; margin: auto; padding: 16px; }
 
     .card {
       background: var(--card-bg);
@@ -93,17 +91,16 @@
       padding: 18px;
       margin-bottom: 14px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.25s ease;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     h2, h3 { margin-bottom: 10px; font-weight: 700; }
 
-    /* FORMULAIRES & BOUTONS */
     input, textarea, select {
       width: 100%;
       padding: 13px 14px;
@@ -116,9 +113,7 @@
       outline: none;
     }
 
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--primary);
-    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
 
     button {
       width: 100%;
@@ -135,19 +130,13 @@
     }
 
     button:active { transform: scale(0.97); }
-
-    button.secondary {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
+    button:disabled { opacity: 0.6; }
 
     button.accent {
       background: linear-gradient(135deg, #d97706, #f59e0b);
       color: #090d16;
     }
 
-    /* BADGES & TAGS */
     .badge {
       display: inline-block;
       padding: 4px 10px;
@@ -157,6 +146,21 @@
       background: rgba(59, 130, 246, 0.2);
       color: #60a5fa;
       margin-bottom: 8px;
+    }
+
+    .badge-admin {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-right: 5px;
     }
 
     .level-bar {
@@ -170,11 +174,10 @@
     .level-fill {
       background: linear-gradient(90deg, #3b82f6, #f59e0b);
       height: 100%;
-      width: 35%;
+      width: 20%;
       transition: width 0.4s ease;
     }
 
-    /* FIL D'ACTUALITÉ */
     .post-header {
       display: flex;
       justify-content: space-between;
@@ -183,16 +186,30 @@
       font-size: 0.85rem;
     }
 
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .like-btn {
       width: auto;
       padding: 6px 12px;
       font-size: 0.8rem;
-      margin-top: 10px;
-      margin-bottom: 0;
+      margin: 0;
       background: rgba(255, 255, 255, 0.06);
     }
 
-    /* QUIZ OPTIONS */
+    .del-btn {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      margin: 0;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
     .quiz-opt {
       text-align: left;
       background: rgba(255, 255, 255, 0.05);
@@ -204,7 +221,6 @@
     .quiz-opt.correct { background: rgba(16, 185, 129, 0.25); border-color: var(--success); }
     .quiz-opt.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); }
 
-    /* NAVIGATION FLOTTANTE BAS */
     nav#mainNav {
       position: fixed;
       bottom: 12px;
@@ -258,25 +274,25 @@
 </head>
 <body>
 
-  <!-- NOTIFICATION XP -->
   <div id="xpToast" class="toast hidden">+20 XP ⚡</div>
 
-  <!-- ÉCRAN DE CONNEXION / ACCÈS RAPIDE -->
+  <!-- ÉCRAN DE CONNEXION -->
   <div id="authSection" class="container" style="margin-top: 25px;">
     <div class="card" style="text-align: center; padding: 28px 20px;">
       <div style="font-size: 3rem; margin-bottom: 8px;">🏎️</div>
       <h1 style="font-size: 1.7rem; font-weight: 900;">MecaTech <span style="color:#f59e0b;">PRO</span></h1>
       <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 20px;">
-        L'app des futurs pros du Génie Mécanique • 1BT / 2BT / 3BT
+        Communauté & Diagnostic Génie Mécanique • 1BT / 2BT / 3BT
       </p>
 
       <form id="loginForm">
-        <input type="text" id="studentName" placeholder="Ton Pseudo ou Prénom (ex: Kouamé 2BT)" required>
+        <input type="text" id="studentName" placeholder="Ton Pseudo ou E-mail Admin" required>
         <select id="studentLevel" required>
           <option value="1BT">Niveau : 1ère Année BT (1BT)</option>
           <option value="2BT" selected>Niveau : 2ème Année BT (2BT)</option>
           <option value="3BT">Niveau : 3ème Année BT (3BT)</option>
         </select>
+        <input type="password" id="adminPinInput" class="hidden" placeholder="Code secret Admin (MECA2026)">
         <button type="submit" class="accent">🚀 Entrer dans l'Atelier</button>
       </form>
     </div>
@@ -296,7 +312,7 @@
     </header>
 
     <div class="container">
-      <!-- CARTE PROGRESSION JOUEUR -->
+      <!-- PROGRESSION JOUEUR -->
       <div class="card" style="padding: 14px;">
         <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
           <span>Grade : <strong id="rankTitle" style="color:#60a5fa;">Apprenti Mécanicien</strong></span>
@@ -305,37 +321,24 @@
         <div class="level-bar"><div class="level-fill" id="xpBar"></div></div>
       </div>
 
-      <!-- ONGLET 1 : COMMUNAUTÉ / ACTU -->
+      <!-- ONGLET 1 : MUR CONNECTÉ SUPABASE -->
       <section id="postsTab" class="tab">
         <div class="card">
-          <h3>💬 Mur de l'Atelier</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0;">💬 Mur de l'Atelier</h3>
+            <small id="dbStatus" style="color:#10b981; font-size:0.75rem;"><span class="status-dot"></span>En ligne</small>
+          </div>
           <form id="postForm">
-            <textarea id="postContent" rows="2" placeholder="Pose une question sur une panne ou partage une astuce (+15 XP)..." required></textarea>
-            <button type="submit">Publier sur le mur</button>
+            <textarea id="postContent" rows="2" placeholder="Pose une question sur une panne ou partage une astuce..." required></textarea>
+            <button type="submit" id="btnSubmitPost">Publier à toute la classe</button>
           </form>
         </div>
-        <div id="postsList"></div>
+        <div id="postsList"><p style="text-align:center; color:var(--muted);">Chargement des messages...</p></div>
       </section>
 
       <!-- ONGLET 2 : FICHES COURS & TP -->
       <section id="coursesTab" class="tab hidden">
-        <select id="filterCat">
-          <option value="ALL">📚 Toutes les spécialités</option>
-          <option value="Électricité Auto">⚡ Électricité Auto</option>
-          <option value="T.P. Moteur">🔧 T.P. Moteur</option>
-          <option value="Injection Essence">⛽ Injection Essence</option>
-          <option value="Hydraulique">💧 Hydraulique</option>
-        </select>
-        <div id="coursesList"></div>
-      </section>
-
-      <!-- ONGLET 3 : QUIZ CHRONO -->
-      <section id="quizTab" class="tab hidden">
-        <div id="quizIntro" class="card" style="text-align:center;">
-          <div style="font-size: 2.5rem; margin-bottom: 8px;">⏱️</div>
-          <h3>Défi Diagnostic Chrono</h3>
-          <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">
-            Résous 5 pannes réelles en 60 secondes pour gagner jusqu'à <strong>+100 XP</strong> !
-          </p>
-          <button type="button" id="btnStartQuiz" class="accent">Lancer le Chrono</button>
-        </div>
+        <div id="adminCourseBox" class="card hidden" style="border-color: rgba(245, 158, 11, 0.4);">
+          <h3 style="color:#fbbf24;">🛡️ Admin : Publier une Fiche TP / Cours</h3>
+          <form id="courseForm">
+            <select id="newCourseCat" required>
