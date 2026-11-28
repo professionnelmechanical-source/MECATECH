@@ -4,127 +4,142 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>MecaTech Pro</title>
-  <script>
-  document.write('<scr'+'ipt src="https://jsdelivr.net' + '/npm/@supabase/supabase-js@2"></scr'+'ipt>');
-</script>
-
+  <!-- Préconnexion DNS pour accélérer Supabase -->
+  <link rel="preconnect" href="https://jsdelivr.net">
+  <script src="https://jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root { --primary: #3b82f6; --text: #0f172a; --muted: #64748b; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       min-height: 100vh; color: var(--text); padding-bottom: 90px; background-color: #e2e8f0;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.18) 0px, transparent 50%),
-        radial-gradient(at 100% 20%, rgba(245, 158, 11, 0.14) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.16) 0px, transparent 50%),
-        linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      background-image: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.18) 0px, transparent 50%);
     }
     body.auth-bg {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f172a 100%);
-      background-size: 200% 200%; animation: gradientMove 10s ease infinite;
     }
-    @keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     .hidden { display: none !important; }
+    
+    /* Bannière état réseau */
+    #networkBanner {
+      background: #dc2626; color: white; text-align: center; padding: 8px;
+      font-size: 0.85rem; font-weight: 700; position: sticky; top: 0; z-index: 50;
+    }
+    #networkBanner.online { background: #16a34a; }
+
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 16px 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 14px 20px;
       position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.25);
     }
-    header h1 { font-size: 1.25rem; font-weight: 800; }
+    header h1 { font-size: 1.2rem; font-weight: 800; }
     .container { max-width: 600px; margin: auto; padding: 16px; }
     .card {
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.96); border-radius: 16px; padding: 18px;
+      margin-bottom: 14px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
     h2, h3 { margin-bottom: 12px; color: #0f172a; font-weight: 700; }
     .badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; text-transform: uppercase; }
+    .badge.admin { background: linear-gradient(135deg, #dc2626, #991b1b); }
     input, textarea, select { width: 100%; padding: 13px 14px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; background: white; }
     button {
       width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: white; font-weight: 700; font-size: 1rem; cursor: pointer; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      color: white; font-weight: 700; font-size: 1rem; cursor: pointer; margin-bottom: 8px;
     }
-    button.secondary { background: #f1f5f9; color: #334155; box-shadow: none; border: 1px solid #e2e8f0; }
-    button.danger { background: linear-gradient(135deg, #ef4444, #dc2626); padding: 7px 14px; width: auto; font-size: 0.85rem; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    button.secondary { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    button.admin-btn { background: linear-gradient(135deg, #0f172a, #334155); font-size: 0.9rem; }
     nav#mainNav {
       position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 576px; margin: auto;
       background: rgba(15, 23, 42, 0.95); border-radius: 20px; display: flex; justify-content: space-around;
-      padding: 8px 4px; z-index: 20; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+      padding: 8px 4px; z-index: 20;
     }
-    nav#mainNav button { background: none; box-shadow: none; color: #94a3b8; font-size: 0.72rem; font-weight: 600; padding: 6px 2px; margin: 0; flex: 1; border-radius: 14px; display: flex; flex-direction: column; align-items: center; }
+    nav#mainNav button { background: none; color: #94a3b8; font-size: 0.72rem; font-weight: 600; padding: 6px 2px; margin: 0; flex: 1; border-radius: 14px; display: flex; flex-direction: column; align-items: center; }
     nav#mainNav button.active { color: white; background: rgba(59, 130, 246, 0.28); }
     .msg-bubble { background: #f1f5f9; padding: 11px 14px; border-radius: 16px 16px 16px 4px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
-    .msg-bubble.mine { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: 16px 16px 4px 16px; margin-left: 28px; border: none; }
+    .msg-bubble.mine { background: #2563eb; color: white; border-radius: 16px 16px 4px 16px; margin-left: 28px; border: none; }
     .msg-bubble.mine small { color: #bfdbfe !important; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.85rem; color: var(--muted); }
+    .empty-state { text-align: center; color: var(--muted); padding: 20px; font-size: 0.95rem; }
+    .error-box { background: #fee2e2; color: #b91c1c; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 12px; }
   </style>
 </head>
 <body class="auth-bg">
-  <div id="authSection" class="container" style="margin-top: 35px;">
-    <div class="card" style="padding: 26px 20px;">
-      <div style="text-align:center; margin-bottom:20px;">
-        <div style="font-size:2.6rem; margin-bottom:6px;">⚙️</div>
-        <h1 style="font-size:1.6rem; font-weight:800; color:#0f172a;">MecaTech Pro</h1>
-        <p style="color:var(--muted); font-size:0.95rem;">Espace Mécanique & Formation</p>
+  <!-- ALERTE CONNEXION INTERNET -->
+  <div id="networkBanner" class="hidden">⚠️ Hors connexion — Mode cache activé</div>
+
+  <!-- AUTHENTIFICATION -->
+  <div id="authSection" class="container" style="margin-top: 30px;">
+    <div class="card" style="padding: 24px 20px;">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div style="font-size:2.5rem; margin-bottom:4px;">⚙️</div>
+        <h1 style="font-size:1.5rem; font-weight:800;">MecaTech Pro</h1>
+        <p style="color:var(--muted); font-size:0.9rem;">Espace Mécanique & Formation</p>
       </div>
+
+      <div id="authError" class="error-box hidden"></div>
+
       <form id="loginForm">
         <h3>Connexion</h3>
-        <input type="email" id="loginEmail" placeholder="Adresse e-mail" required>
-        <input type="password" id="loginPassword" placeholder="Mot de passe" required>
-        <button type="submit">Se connecter</button>
+        <input type="email" id="loginEmail" placeholder="Adresse e-mail" autocomplete="email" required>
+        <input type="password" id="loginPassword" placeholder="Mot de passe" autocomplete="current-password" required>
+        <button type="submit" id="btnLogin">Se connecter</button>
+        <button type="button" class="admin-btn" onclick="quickAdminFill()">⚡ Remplissage rapide Admin</button>
         <button type="button" class="secondary" onclick="showAuth('register')">Créer un compte élève</button>
       </form>
+
       <form id="registerForm" class="hidden">
         <h3>Inscription</h3>
         <input type="text" id="regName" placeholder="Nom et Prénom" required>
         <input type="email" id="regEmail" placeholder="Adresse e-mail" required>
-        <input type="password" id="regPassword" placeholder="Mot de passe (6 car. min)" required>
-        <button type="submit">S'inscrire</button>
+        <input type="password" id="regPassword" placeholder="Mot de passe (6 car. min)" minlength="6" required>
+        <button type="submit" id="btnRegister">S'inscrire</button>
         <button type="button" class="secondary" onclick="showAuth('login')">Déjà inscrit ? Connexion</button>
       </form>
     </div>
   </div>
 
+  <!-- APPLICATION -->
   <div id="appSection" class="hidden">
     <header>
       <div>
         <h1>⚙️ MecaTech Pro</h1>
         <small id="userInfo" style="color:#93c5fd; font-weight:600;"></small>
       </div>
-      <button onclick="logout()" style="width:auto; padding:7px 14px; background:rgba(255,255,255,0.12); box-shadow:none; font-size:0.82rem; margin:0;">Quitter</button>
+      <button onclick="logout()" style="width:auto; padding:7px 14px; background:rgba(255,255,255,0.12); font-size:0.82rem; margin:0;">Quitter</button>
     </header>
 
     <div class="container">
+      <!-- ACTUS -->
       <section id="postsTab" class="tab">
         <div class="card">
           <h3>Fil d'actualité</h3>
           <form id="postForm">
-            <textarea id="postContent" rows="2" placeholder="Partager une information ou poser une question..." required></textarea>
+            <textarea id="postContent" rows="2" placeholder="Partager une information..." required></textarea>
             <button type="submit">Publier</button>
           </form>
         </div>
         <div id="postsList"></div>
       </section>
 
+      <!-- COURS -->
       <section id="coursesTab" class="tab hidden">
         <div class="card staff-only hidden">
-          <h3>Nouveau Cours</h3>
+          <h3>Nouveau Cours (Espace Admin/Formateur)</h3>
           <form id="courseForm">
             <input type="text" id="courseTitle" placeholder="Titre du module / cours" required>
-            <textarea id="courseDesc" rows="3" placeholder="Contenu ou résumé du cours..." required></textarea>
+            <textarea id="courseDesc" rows="3" placeholder="Contenu du cours..." required></textarea>
             <button type="submit">Publier le cours</button>
           </form>
         </div>
         <div id="coursesList"></div>
       </section>
 
+      <!-- DOCUMENTS -->
       <section id="documentsTab" class="tab hidden">
         <div class="card staff-only hidden">
-          <h3>Ajouter une Ressource (PDF / Vidéo)</h3>
+          <h3>Ajouter une Ressource (Admin/Formateur)</h3>
           <form id="documentForm">
             <input type="text" id="docTitle" placeholder="Titre du document" required>
             <input type="url" id="docUrl" placeholder="Lien (Google Drive, YouTube, PDF...)" required>
@@ -135,6 +150,7 @@
         <div id="documentsList"></div>
       </section>
 
+      <!-- CHAT -->
       <section id="messagesTab" class="tab hidden">
         <div class="card">
           <select id="channel">
@@ -149,6 +165,7 @@
         </div>
       </section>
 
+      <!-- MEMBRES -->
       <section id="membersTab" class="tab hidden">
         <div id="membersList"></div>
       </section>
@@ -164,27 +181,17 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. CONFIGURATION SUPABASE (À REMPLACER PAR VOS VRAIES CLÉS)
+    // Trouvez-les dans : Supabase > Project Settings > API
+    // =========================================================================
     const SUPABASE_URL = 'https://supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_GbvUXGcea8ADs-GTLl-XRw_rTsvDVsb';
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_KEY = 'VOTRE_CLE_ANON_PUBLIC_EYJ...'; 
+    
+    // Email admin par défaut pour le bouton de remplissage rapide
+    const ADMIN_EMAIL = 'admin@mecatech.pro';
 
-    const $ = id => document.getElementById(id);
-    let me = null, myProfile = null;
-
-    const manifest = {
-      name: "MecaTech Pro", short_name: "MecaTech", start_url: ".", display: "standalone",
-      background_color: "#0f172a", theme_color: "#2563eb",
-      icons: [{ src: "https://flaticon.com", sizes: "512x512", type: "image/png" }]
-    };
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
-    document.head.appendChild(link);
-
-    function showAuth(mode) {
-      document.body.classList.add('auth-bg');
-      $('authSection').classList.remove('hidden');
-      $('appSection').classList.add('hidden');
-      $('loginForm').classList.toggle('hidden', mode !== 'login');
-
-Vérifier l'ancien code et améliore
+    let sb = null;
+    try {
+      if (!SUPABASE_URL.includes('VOTRE-ID-PROJET')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
