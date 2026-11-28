@@ -8,10 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>MecaTech Pro</title>
   <script>
-  document.write('<scr'+'ipt src="https://jsdelivr.net' + '/npm/@supabase/supabase-js@2"></scr'+'ipt>');
-</script>
-
-
+    document.write('<scr'+'ipt src="https://jsdelivr.net' + '/npm/@supabase/supabase-js@2"></scr'+'ipt>');
+  </script>
   <style>
     :root { --primary: #3b82f6; --text: #0f172a; --muted: #64748b; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -39,12 +37,14 @@
     header h1 { font-size: 1.25rem; font-weight: 800; }
     .container { max-width: 600px; margin: auto; padding: 16px; }
     .card {
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.8);
       border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
-    h2, h3 { margin-bottom: 12px; color: #0f172a; font-weight: 700; }
+    h2, h3 { margin-bottom: 10px; color: #0f172a; font-weight: 700; }
     .badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; text-transform: uppercase; }
-    input, textarea, select { width: 100%; padding: 13px 14px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; background: white; }
+    .badge-level { background: #1e293b; color: #93c5fd; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; margin-left: 5px; }
+    .badge-cat { background: #dbeafe; color: #1d4ed8; font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; display: inline-block; margin-bottom: 8px; }
+    input, textarea, select { width: 100%; padding: 13px 14px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; background: white; color: #0f172a; }
     button {
       width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: white; font-weight: 700; font-size: 1rem; cursor: pointer; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
@@ -52,39 +52,46 @@
     button.secondary { background: #f1f5f9; color: #334155; box-shadow: none; border: 1px solid #e2e8f0; }
     button.danger { background: linear-gradient(135deg, #ef4444, #dc2626); padding: 7px 14px; width: auto; font-size: 0.85rem; }
     nav#mainNav {
-      position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 576px; margin: auto;
+      position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 580px; margin: auto;
       background: rgba(15, 23, 42, 0.95); border-radius: 20px; display: flex; justify-content: space-around;
-      padding: 8px 4px; z-index: 20; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+      padding: 8px 3px; z-index: 20; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
     }
-    nav#mainNav button { background: none; box-shadow: none; color: #94a3b8; font-size: 0.72rem; font-weight: 600; padding: 6px 2px; margin: 0; flex: 1; border-radius: 14px; display: flex; flex-direction: column; align-items: center; }
+    nav#mainNav button { background: none; box-shadow: none; color: #94a3b8; font-size: 0.68rem; font-weight: 600; padding: 6px 1px; margin: 0; flex: 1; border-radius: 14px; display: flex; flex-direction: column; align-items: center; }
     nav#mainNav button.active { color: white; background: rgba(59, 130, 246, 0.28); }
     .msg-bubble { background: #f1f5f9; padding: 11px 14px; border-radius: 16px 16px 16px 4px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
     .msg-bubble.mine { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: 16px 16px 4px 16px; margin-left: 28px; border: none; }
     .msg-bubble.mine small { color: #bfdbfe !important; }
+    .course-body { line-height: 1.55; color: #334155; font-size: 0.94rem; white-space: pre-line; }
   </style>
 </head>
 <body class="auth-bg">
-  <div id="authSection" class="container" style="margin-top: 35px;">
+  <div id="authSection" class="container" style="margin-top: 30px;">
     <div class="card" style="padding: 26px 20px;">
       <div style="text-align:center; margin-bottom:20px;">
         <div style="font-size:2.6rem; margin-bottom:6px;">⚙️</div>
         <h1 style="font-size:1.6rem; font-weight:800; color:#0f172a;">MecaTech Pro</h1>
-        <p style="color:var(--muted); font-size:0.95rem;">Espace Mécanique & Formation</p>
+        <p style="color:var(--muted); font-size:0.95rem;">Filière Génie Mécanique • 1BT / 2BT / 3BT</p>
       </div>
       <form id="loginForm">
         <h3>Connexion</h3>
         <input type="email" id="loginEmail" placeholder="Adresse e-mail" required>
         <input type="password" id="loginPassword" placeholder="Mot de passe" required>
         <button type="submit">Se connecter</button>
-        <button type="button" class="secondary" onclick="showAuth('register')">Créer un compte élève</button>
+        <button type="button" id="btnShowRegister" class="secondary">Créer un compte élève</button>
       </form>
       <form id="registerForm" class="hidden">
-        <h3>Inscription</h3>
+        <h3>Inscription Élève</h3>
         <input type="text" id="regName" placeholder="Nom et Prénom" required>
+        <select id="regLevel" required>
+          <option value="" disabled selected>-- Choisir votre Niveau --</option>
+          <option value="1BT">1BT</option>
+          <option value="2BT">2BT</option>
+          <option value="3BT">3BT</option>
+        </select>
         <input type="email" id="regEmail" placeholder="Adresse e-mail" required>
         <input type="password" id="regPassword" placeholder="Mot de passe (6 car. min)" required>
-        <button type="submit">S'inscrire</button>
-        <button type="button" class="secondary" onclick="showAuth('login')">Déjà inscrit ? Connexion</button>
+        <button type="submit">Valider mon inscription</button>
+        <button type="button" id="btnShowLogin" class="secondary">Déjà inscrit ? Connexion</button>
       </form>
     </div>
   </div>
@@ -95,7 +102,7 @@
         <h1>⚙️ MecaTech Pro</h1>
         <small id="userInfo" style="color:#93c5fd; font-weight:600;"></small>
       </div>
-      <button onclick="logout()" style="width:auto; padding:7px 14px; background:rgba(255,255,255,0.12); box-shadow:none; font-size:0.82rem; margin:0;">Quitter</button>
+      <button type="button" id="btnLogout" style="width:auto; padding:7px 14px; background:rgba(255,255,255,0.12); box-shadow:none; font-size:0.82rem; margin:0;">Quitter</button>
     </header>
 
     <div class="container">
@@ -112,13 +119,28 @@
 
       <section id="coursesTab" class="tab hidden">
         <div class="card staff-only hidden">
-          <h3>Nouveau Cours</h3>
+          <h3>Ajouter un Cours / Fiche TP</h3>
           <form id="courseForm">
+            <select id="courseCat" required>
+              <option value="Électricité Auto">⚡ Électricité Auto</option>
+              <option value="Hydraulique Générale">💧 Hydraulique Générale</option>
+              <option value="T.P. Moteur">🔧 T.P. Moteur</option>
+              <option value="Injection Essence">⛽ Injection Essence</option>
+              <option value="Sécurité d'Atelier">🦺 Sécurité d'Atelier</option>
+            </select>
             <input type="text" id="courseTitle" placeholder="Titre du module / cours" required>
             <textarea id="courseDesc" rows="3" placeholder="Contenu ou résumé du cours..." required></textarea>
             <button type="submit">Publier le cours</button>
           </form>
         </div>
+        <select id="filterCourseCat">
+          <option value="ALL">📚 Toutes les matières (10 fiches incluses)</option>
+          <option value="Électricité Auto">⚡ Électricité Auto</option>
+          <option value="Hydraulique Générale">💧 Hydraulique Générale</option>
+          <option value="T.P. Moteur">🔧 T.P. Moteur</option>
+          <option value="Injection Essence">⛽ Injection Essence</option>
+          <option value="Sécurité d'Atelier">🦺 Sécurité d'Atelier</option>
+        </select>
         <div id="coursesList"></div>
       </section>
 
@@ -135,54 +157,12 @@
         <div id="documentsList"></div>
       </section>
 
-      <section id="messagesTab" class="tab hidden">
-        <div class="card">
-          <select id="channel">
-            <option value="general">💬 Salon Général</option>
-            <option value="entraide">🔧 Entraide Technique</option>
-          </select>
-          <div id="messagesList" style="max-height: 52vh; overflow-y: auto; margin-bottom: 12px;"></div>
-          <form id="messageForm" style="display:flex; gap:8px;">
-            <input type="text" id="messageInput" placeholder="Écrire un message..." style="margin:0;" required>
-            <button type="submit" style="width:auto; padding:0 18px; margin:0;">Envoyer</button>
-          </form>
+      <section id="quizTab" class="tab hidden">
+        <div id="quizIntro" class="card" style="text-align:center;">
+          <h3>⏱️ Diagnostic Quiz Pratique</h3>
+          <p style="margin-bottom:14px; color:var(--muted);">5 cas pratiques (Élec Auto, Hydraulique, TP Moteur, Injection Essence, Sécurité) à résoudre en <strong>2 minutes</strong>.</p>
+          <button type="button" id="btnStartQuiz">Démarrer l'épreuve (02:00)</button>
         </div>
-      </section>
+        <div id="quizPlay" class="hidden">
 
-      <section id="membersTab" class="tab hidden">
-        <div id="membersList"></div>
-      </section>
-    </div>
-
-    <nav id="mainNav">
-      <button data-tab="postsTab" class="active"><span>📰</span>Actus</button>
-      <button data-tab="coursesTab"><span>📚</span>Cours</button>
-      <button data-tab="documentsTab"><span>📁</span>Docs</button>
-      <button data-tab="messagesTab"><span>💬</span>Chat</button>
-      <button data-tab="membersTab"><span>👥</span>Membres</button>
-    </nav>
-  </div>
-
-  <script>
-    const SUPABASE_URL = 'https://supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_GbvUXGcea8ADs-GTLl-XRw_rTsvDVsb';
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const $ = id => document.getElementById(id);
-    let me = null, myProfile = null;
-
-    const manifest = {
-      name: "MecaTech Pro", short_name: "MecaTech", start_url: ".", display: "standalone",
-      background_color: "#0f172a", theme_color: "#2563eb",
-      icons: [{ src: "https://flaticon.com", sizes: "512x512", type: "image/png" }]
-    };
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
-    document.head.appendChild(link);
-
-    function showAuth(mode) {
-      document.body.classList.add('auth-bg');
-      $('authSection').classList.remove('hidden');
-      $('appSection').classList.add('hidden');
-      $('loginForm').classList.toggle('hidden', mode !== 'login');
+  
