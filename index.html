@@ -1,312 +1,92 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#081426">
-<title>MecaTech PRO • Atelier Génie Mécanique</title>
-
-<style>
-:root{
-  --bg:#07111f;
-  --panel:#101e32;
-  --panel2:#14243a;
-  --blue:#168cff;
-  --gold:#f5b942;
-  --text:#f1f5f9;
-  --muted:#9aacc3;
-  --border:#263b55;
+  const {data:p}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  prof=p;
+  if(p){document.getElementById("pName").value=p.name||"";document.getElementById("pSpec").value=p.specialty||"";}
 }
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
 
-/* ÉCRAN D'ACCUEIL ATELIER */
-#welcomeScreen{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:radial-gradient(circle at top, #132d4e 0%, #07111f 75%);
+async function signUp(){
+  const email=document.getElementById("aEmail").value.trim(),password=document.getElementById("aPass").value;
+  if(!email||password.length<6)return toast("Email + mot de passe (6 car. min)");
+  const b=document.getElementById("btnUp");b.disabled=true;b.textContent="⏳ Création...";
+  const {data,error}=await db.auth.signUp({email,password});
+  b.disabled=false;b.textContent="Créer un compte";
+  if(error)return alert(error.message);
+  if(data.user){
+    user=data.user;updateUI();
+    await db.from("profiles").upsert({id:user.id,email,name:pseudo||email.split("@")[0],specialty:curLvl,is_admin:isAdmin()});
+    toast("Compte créé !");syncAll();
+  }
 }
-.welcome-card{
-  width:100%;
-  max-width:420px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:22px;
-  padding:30px 22px;
-  text-align:center;
-  box-shadow:0 15px 35px rgba(0,0,0,0.4);
+
+async function signIn(){
+  const email=document.getElementById("aEmail").value.trim(),password=document.getElementById("aPass").value;
+  if(!email||!password)return toast("Entre ton email et mot de passe");
+  const b=document.getElementById("btnIn");b.disabled=true;b.textContent="⏳ Connexion...";
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  b.disabled=false;b.textContent="Se connecter";
+  if(error)return alert("Erreur : "+error.message);
+  user=data.user;updateUI();toast("Connecté !");
+  if(isAdmin())nav("courses");
+  syncAll();
 }
-.welcome-icon{font-size:42px;margin-bottom:10px}
-.welcome-card h1{margin:0;font-size:26px}
-.welcome-card h1 span{color:var(--gold)}
-.welcome-sub{color:var(--muted);font-size:14px;margin:8px 0 22px;line-height:1.5}
 
-/* APPLICATION PRINCIPALE */
-#mainApp{display:none;max-width:1100px;margin:auto;padding:15px 15px 95px}
-header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:10px 0 18px;
+async function signOut(){await db.auth.signOut();user=null;prof=null;updateUI();renderCourses();renderFeed();toast("Déconnecté");}
+
+async function saveProf(){
+  await db.from("profiles").upsert({id:user.id,email:user.email,name:document.getElementById("pName").value,specialty:document.getElementById("pSpec").value});
+  toast("Profil sauvegardé !");loadProf();
 }
-.brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:46px;height:46px;border-radius:14px;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,#10294a,#07111f);
-  border:1px solid var(--gold);font-size:24px;
+
+document.getElementById("pdfForm").onsubmit=async e=>{
+  e.preventDefault();if(!isAdmin())return;
+  const f=document.getElementById("cFile").files[0];if(!f)return;
+  const b=document.getElementById("upBtn");b.disabled=true;b.textContent="⏳ Envoi PDF...";
+  const name=Date.now()+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error:e1}=await db.storage.from("cours").upload(name,f);
+  if(e1){b.disabled=false;b.textContent="📤 Publier le PDF";return alert(e1.message);}
+  const {data:u}=db.storage.from("cours").getPublicUrl(name);
+  const lvl=document.getElementById("cLvl").value;
+  const {error:e2}=await db.from("courses_pdf").insert({title:document.getElementById("cTitle").value.trim(),level:lvl,category:document.getElementById("cCat").value,description:document.getElementById("cDesc").value.trim(),file_url:u.publicUrl});
+  b.disabled=false;b.textContent="📤 Publier le PDF";
+  if(e2)return alert(e2.message);
+  e.target.reset();filterLvl(lvl);toast("Cours PDF publié !");
+};
+
+async function renderCourses(){
+  if(!db)return;
+  let q=db.from("courses_pdf").select("*").order("created_at",{ascending:false});
+  if(curLvl!=="TOUS")q=q.eq("level",curLvl);
+  const {data:list,error}=await q;
+  const g=document.getElementById("courseGrid");
+  if(error)return g.innerHTML='<div class="card">Erreur chargement cours</div>';
+  document.getElementById("cCount").textContent=list?list.length:0;
+  if(!list||!list.length)return g.innerHTML=`<div class="card">Aucun cours PDF pour <strong>${esc(curLvl)}</strong>.</div>`;
+  g.innerHTML=list.map(c=>`<div class="card"><div style="display:flex;justify-content:space-between"><span>📄</span><span class="pill">🎓 ${esc(c.level||"1BT")}</span></div><p class="tag">${esc(c.category)}</p><h3 style="margin:4px 0">${esc(c.title)}</h3><p class="muted">${esc(c.description||"Support PDF")}</p><a href="${esc(c.file_url)}" target="_blank"><button class="btn secondary" type="button">📥 Ouvrir le PDF</button></a>${isAdmin()?`<br><button class="del" onclick="delCourse(${c.id})">🗑️ Supprimer</button>`:""}</div>`).join("");
 }
-.brand h2{font-size:18px;margin:0}
-.brand small{color:var(--muted)}
-.badge{
-  font-size:11px;color:var(--gold);
-  border:1px solid #705a27;padding:6px 10px;border-radius:20px;
-  background:#1a2234;
+
+async function delCourse(id){if(confirm("Supprimer ce cours ?")){await db.from("courses_pdf").delete().eq("id",id);renderCourses();toast("Supprimé");}}
+
+document.getElementById("postForm").onsubmit=async e=>{
+  e.preventDefault();if(!user)return alert("Connecte-toi dans Compte pour publier !");
+  const b=document.getElementById("postBtn");b.disabled=true;
+  await db.from("posts").insert({user_id:user.id,author_name:prof?.name||user.email.split("@")[0],category:document.getElementById("pCat").value,content:document.getElementById("pText").value.trim()});
+  b.disabled=false;e.target.reset();renderFeed();toast("Publié !");
+};
+
+async function renderFeed(){
+  if(!db)return;
+  const {data:posts}=await db.from("posts").select("*").order("created_at",{ascending:false});
+  document.getElementById("pCount").textContent=posts?posts.length:0;
+  document.getElementById("feed").innerHTML=(posts&&posts.length)?posts.map(p=>`<div class="card"><div style="display:flex;justify-content:space-between;font-size:12px" class="muted"><strong>${esc(p.author_name)}</strong><span>${new Date(p.created_at).toLocaleDateString("fr-FR")}</span></div><span class="tag">${esc(p.category)}</span><p style="white-space:pre-wrap">${esc(p.content)}</p>${(user&&(user.id===p.user_id||isAdmin()))?`<button class="del" onclick="delPost(${p.id})">🗑️ Supprimer</button>`:""}</div>`).join(""):'<div class="card">Aucun message.</div>';
 }
-.hero{
-  padding:22px 18px;border-radius:18px;
-  background:linear-gradient(130deg,#102c4c,#101b2b 75%);
-  border:1px solid var(--border);
-}
-.hero h3{font-size:22px;margin:0 0 8px}
-.hero p{color:var(--muted);line-height:1.5;margin:0 0 14px}
-.btn{
-  border:0;border-radius:10px;padding:12px 15px;
-  background:var(--blue);color:white;font-weight:bold;
-  margin-right:6px;margin-top:6px;
-}
-.btn.full{width:100%;margin-right:0}
-.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
-.btn.gold{background:var(--gold);color:#111827}
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:10px;margin:15px 0;
-}
-.stat{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;padding:12px;text-align:center;
-}
-.stat strong{display:block;font-size:19px;color:var(--gold)}
-.stat small{color:var(--muted);font-size:12px}
-.layout{display:grid;grid-template-columns:210px 1fr;gap:15px}
-.sidebar{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:15px;padding:15px;height:fit-content;
-}
-.navbtn{
-  width:100%;display:block;text-align:left;
-  border:0;background:transparent;color:var(--muted);
-  padding:12px;border-radius:10px;margin-bottom:5px;
-}
-.navbtn.active,.navbtn:hover{background:#183252;color:white}
-.section{display:none}
-.section.active{display:block}
-.section-title{margin:5px 0 15px;font-size:20px}
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:14px;padding:16px;margin-bottom:12px;
-}
-.card h3{margin-top:0}
-.muted{color:var(--muted);line-height:1.6}
-.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
-.course-grid{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
-}
-.course{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:14px;padding:15px;
-}
-.course-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.course-icon{font-size:26px}
-.course h3{font-size:16px;margin:6px 0}
-input,textarea,select{
-  width:100%;padding:12px;margin:6px 0 12px;
-  background:#081426;color:white;
-  border:1px solid var(--border);border-radius:9px;
-}
-textarea{min-height:100px;resize:vertical}
-.post{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;padding:15px;margin-bottom:12px;
-}
-.post-head{
-  display:flex;justify-content:space-between;gap:8px;
-  color:var(--muted);font-size:12px;margin-bottom:8px;
-}
-.post-content{line-height:1.6;white-space:pre-wrap;margin:8px 0}
-.tag{color:var(--gold);font-size:12px;font-weight:bold}
-.level-pill{
-  background:#1c3859;color:#7cc0ff;border:1px solid #2b5485;
-  padding:3px 9px;border-radius:12px;font-size:11px;font-weight:bold;
-}
-.admin-badge{
-  display:inline-block;background:#3a2b0c;color:var(--gold);
-  border:1px solid var(--gold);padding:4px 10px;
-  border-radius:20px;font-size:12px;margin-bottom:12px;
-}
-.delete{color:#ff7777;background:none;border:0;padding:0;margin-top:8px;font-size:13px}
-.bottom-nav{
-  display:none;position:fixed;bottom:0;left:0;right:0;
-  background:#0c192a;border-top:1px solid var(--border);
-  padding:8px 2px calc(8px + env(safe-area-inset-bottom));
-  z-index:10;justify-content:space-around;
-}
-.bottom-nav button{
-  background:none;border:0;color:var(--muted);
-  font-size:10px;padding:5px;
-}
-.bottom-nav button.active{color:var(--gold)}
-.bottom-nav span{display:block;font-size:20px;margin-bottom:3px}
-#toast{
-  position:fixed;bottom:85px;left:50%;
-  transform:translateX(-50%);
-  background:#1c3859;border:1px solid var(--blue);
-  padding:12px 18px;border-radius:10px;display:none;z-index:30;
-  text-align:center;font-size:14px;
-}
-@media(max-width:700px){
-  .layout{display:block}
-  .sidebar{display:none}
-  .bottom-nav{display:flex}
-  .course-grid{grid-template-columns:1fr}
-}
-</style>
-</head>
 
-<body>
+async function delPost(id){if(confirm("Supprimer ?")){await db.from("posts").delete().eq("id",id);renderFeed();}}
 
-<!-- 1. ÉCRAN D'ACCUEIL ATELIER -->
-<div id="welcomeScreen">
-  <div class="welcome-card">
-    <div class="welcome-icon">🏎️</div>
-    <h1>MecaTech <span>PRO</span></h1>
-    <p class="welcome-sub">
-      Communauté & Diagnostic Génie Mécanique<br>
-      <strong>1BT • 2BT • 3BT</strong>
-    </p>
+const lib=[["🔋 Batterie","Stocke l'énergie électrique pour le démarrage."],["⚡ Alternateur","Recharge la batterie moteur tournant."],["📟 Capteur PMH","Indique la position et vitesse du vilebrequin."],["💉 Injecteur","Pulvérise le carburant dans le cylindre."],["🛑 Maître-cylindre","Transforme l'appui pédale en pression hydraulique."],["⚙️ Différentiel","Adapte la vitesse des roues en virage."]];
+function renderLib(q=""){document.getElementById("libGrid").innerHTML=lib.filter(i=>i.join(" ").toLowerCase().includes(q.toLowerCase())).map(i=>`<div class="card"><h3>${i[0]}</h3><p class="muted">${i[1]}</p></div>`).join("");}
 
-    <input id="entryName" placeholder="Ton Pseudo ou E-mail">
-
-    <select id="entryLevel">
-      <option value="1BT">Niveau : 1ère Année BT (1BT)</option>
-      <option value="2BT" selected>Niveau : 2ème Année BT (2BT)</option>
-      <option value="3BT">Niveau : 3ème Année BT (3BT)</option>
-      <option value="TOUS">Tous les niveaux</option>
-    </select>
-
-    <button class="btn gold full" onclick="enterWorkshop()">
-      🚀 Entrer dans l'Atelier
-    </button>
-  </div>
-</div>
-
-<!-- 2. APPLICATION PRINCIPALE -->
-<div id="mainApp">
-
-<header>
-  <div class="brand">
-    <div class="logo">⚙️</div>
-    <div>
-      <h2>MecaTech PRO</h2>
-      <small id="headerLevelInfo">Atelier Génie Mécanique</small>
-    </div>
-  </div>
-  <div class="badge" id="headerStatus">VISITEUR</div>
-</header>
-
-<div class="hero">
-  <h3>La mécanique, ensemble. 🔧</h3>
-  <p>Supports de cours PDF par niveau, diagnostic et entraide technique.</p>
-  <button class="btn gold" onclick="navigate('courses')">📚 Cours PDF</button>
-  <button class="btn secondary" onclick="navigate('community')">🤝 Entraide</button>
-</div>
-
-<div class="stats">
-  <div class="stat">
-    <strong id="courseCount">0</strong>
-    <small>Cours PDF</small>
-  </div>
-  <div class="stat">
-    <strong id="postCount">0</strong>
-    <small>Messages</small>
-  </div>
-  <div class="stat">
-    <strong id="activeLevelStat">2BT</strong>
-    <small>Niveau</small>
-  </div>
-</div>
-
-<div class="layout">
-
-<aside class="sidebar">
-  <button class="navbtn active" onclick="navigate('courses')">📚 Cours PDF</button>
-  <button class="navbtn" onclick="navigate('community')">🤝 Communauté</button>
-  <button class="navbtn" onclick="navigate('library')">🧰 Bibliothèque</button>
-  <button class="navbtn" onclick="navigate('profile')">👤 Mon Compte</button>
-</aside>
-
-<main>
-
-<!-- COURS PDF PAR NIVEAU -->
-<section id="courses" class="section active">
-  <h2 class="section-title">📚 Cours PDF par niveau</h2>
-
-  <!-- Formulaire visible uniquement quand tu es connecté avec professionnelmechanical@gmail.com -->
-  <div id="adminCourseBox" class="card" style="display:none; border-color: var(--gold);">
-    <h3>➕ Ajouter un cours PDF</h3>
-    <form id="courseUploadForm">
-      <label>Niveau d'étude</label>
-      <select id="courseLevel">
-        <option value="1BT">1ère Année BT (1BT)</option>
-        <option value="2BT">2ème Année BT (2BT)</option>
-        <option value="3BT">3ème Année BT (3BT)</option>
-      </select>
-
-      <label>Titre du cours</label>
-      <input id="courseTitle" placeholder="Ex : Distribution et calage moteur" required>
-
-      <label>Matière / Domaine</label>
-      <select id="courseCat">
-        <option>Moteur thermique</option>
-        <option>Électricité automobile</option>
-        <option>Injection & diagnostic</option>
-        <option>Hydraulique</option>
-        <option>Freinage & Liaison au sol</option>
-        <option>Transmission</option>
-        <option>Construction mécanique / Dessin</option>
-        <option>Maintenance</option>
-      </select>
-
-      <label>Description rapide</label>
-      <input id="courseDesc" placeholder="Ex : Chapitre 2 - Schémas et exercices...">
-
-      <label>Fichier PDF</label>
-      <input id="courseFile" type="file" accept="application/pdf" required>
-
-      <button class="btn gold" type="submit" id="uploadBtn">📤 Publier le PDF</button>
-    </form>
-  </div>
-
-  <!-- Filtres par niveau -->
-  <div class="filter-bar" id="levelFilters">
-    <button class="btn secondary" data-lvl="TOUS" onclick="filterLevel('TOUS')">Tous</button>
-    <button class="btn secondary" data-lvl="1BT" onclick="filterLevel('1BT')">1BT</button>
-    <button class="btn gold" data-lvl="2BT" onclick="filterLevel('2BT')">2BT</button>
-    <button class="btn secondary" data-lvl="3BT" onclick="filterLevel('3BT')">3BT</button>
-  </div>
-
-  <div id="courseGrid" class="course-grid">
-    <div class="card">Chargement des cours...</div>
-  </div>
-</section>
-
-<!-- COMMUNAUTE -->
-<section id="community" class="section">
+if(localStorage.getItem("mt_name"))document.getElementById("entryName").value=localStorage.getItem("mt_name");
+if(localStorage.getItem("mt_lvl"))document.getElementById("entryLevel").value=localStorage.getItem("mt_lvl");
+renderLib();
+</script>
+</body>
+</html>
