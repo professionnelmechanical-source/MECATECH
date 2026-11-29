@@ -1,199 +1,312 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <title>MecaTech Pro</title>
-  <!-- Préconnexion DNS pour accélérer Supabase -->
-  <link rel="preconnect" href="https://jsdelivr.net">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081426">
+<title>MecaTech PRO • Atelier Génie Mécanique</title>
 
-  <style>
-    :root { --primary: #3b82f6; --text: #0f172a; --muted: #64748b; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      min-height: 100vh; color: var(--text); padding-bottom: 90px; background-color: #e2e8f0;
-      background-image: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.18) 0px, transparent 50%);
-    }
-    body.auth-bg {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f172a 100%);
-    }
-    .hidden { display: none !important; }
-    
-    /* Bannière état réseau */
-    #networkBanner {
-      background: #dc2626; color: white; text-align: center; padding: 8px;
-      font-size: 0.85rem; font-weight: 700; position: sticky; top: 0; z-index: 50;
-    }
-    #networkBanner.online { background: #16a34a; }
+<style>
+:root{
+  --bg:#07111f;
+  --panel:#101e32;
+  --panel2:#14243a;
+  --blue:#168cff;
+  --gold:#f5b942;
+  --text:#f1f5f9;
+  --muted:#9aacc3;
+  --border:#263b55;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
 
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 14px 20px;
-      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.25);
-    }
-    header h1 { font-size: 1.2rem; font-weight: 800; }
-    .container { max-width: 600px; margin: auto; padding: 16px; }
-    .card {
-      background: rgba(255, 255, 255, 0.96); border-radius: 16px; padding: 18px;
-      margin-bottom: 14px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-    }
-    h2, h3 { margin-bottom: 12px; color: #0f172a; font-weight: 700; }
-    .badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; text-transform: uppercase; }
-    .badge.admin { background: linear-gradient(135deg, #dc2626, #991b1b); }
-    input, textarea, select { width: 100%; padding: 13px 14px; margin-bottom: 10px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; background: white; }
-    button {
-      width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: white; font-weight: 700; font-size: 1rem; cursor: pointer; margin-bottom: 8px;
-    }
-    button:disabled { opacity: 0.6; cursor: wait; }
-    button.secondary { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
-    button.admin-btn { background: linear-gradient(135deg, #0f172a, #334155); font-size: 0.9rem; }
-    nav#mainNav {
-      position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 576px; margin: auto;
-      background: rgba(15, 23, 42, 0.95); border-radius: 20px; display: flex; justify-content: space-around;
-      padding: 8px 4px; z-index: 20;
-    }
-    nav#mainNav button { background: none; color: #94a3b8; font-size: 0.72rem; font-weight: 600; padding: 6px 2px; margin: 0; flex: 1; border-radius: 14px; display: flex; flex-direction: column; align-items: center; }
-    nav#mainNav button.active { color: white; background: rgba(59, 130, 246, 0.28); }
-    .msg-bubble { background: #f1f5f9; padding: 11px 14px; border-radius: 16px 16px 16px 4px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
-    .msg-bubble.mine { background: #2563eb; color: white; border-radius: 16px 16px 4px 16px; margin-left: 28px; border: none; }
-    .msg-bubble.mine small { color: #bfdbfe !important; }
-    .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.85rem; color: var(--muted); }
-    .empty-state { text-align: center; color: var(--muted); padding: 20px; font-size: 0.95rem; }
-    .error-box { background: #fee2e2; color: #b91c1c; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 12px; }
-  </style>
+/* ÉCRAN D'ACCUEIL ATELIER */
+#welcomeScreen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:radial-gradient(circle at top, #132d4e 0%, #07111f 75%);
+}
+.welcome-card{
+  width:100%;
+  max-width:420px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:30px 22px;
+  text-align:center;
+  box-shadow:0 15px 35px rgba(0,0,0,0.4);
+}
+.welcome-icon{font-size:42px;margin-bottom:10px}
+.welcome-card h1{margin:0;font-size:26px}
+.welcome-card h1 span{color:var(--gold)}
+.welcome-sub{color:var(--muted);font-size:14px;margin:8px 0 22px;line-height:1.5}
+
+/* APPLICATION PRINCIPALE */
+#mainApp{display:none;max-width:1100px;margin:auto;padding:15px 15px 95px}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0 18px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:46px;height:46px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#10294a,#07111f);
+  border:1px solid var(--gold);font-size:24px;
+}
+.brand h2{font-size:18px;margin:0}
+.brand small{color:var(--muted)}
+.badge{
+  font-size:11px;color:var(--gold);
+  border:1px solid #705a27;padding:6px 10px;border-radius:20px;
+  background:#1a2234;
+}
+.hero{
+  padding:22px 18px;border-radius:18px;
+  background:linear-gradient(130deg,#102c4c,#101b2b 75%);
+  border:1px solid var(--border);
+}
+.hero h3{font-size:22px;margin:0 0 8px}
+.hero p{color:var(--muted);line-height:1.5;margin:0 0 14px}
+.btn{
+  border:0;border-radius:10px;padding:12px 15px;
+  background:var(--blue);color:white;font-weight:bold;
+  margin-right:6px;margin-top:6px;
+}
+.btn.full{width:100%;margin-right:0}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+.btn.gold{background:var(--gold);color:#111827}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin:15px 0;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:12px;text-align:center;
+}
+.stat strong{display:block;font-size:19px;color:var(--gold)}
+.stat small{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:210px 1fr;gap:15px}
+.sidebar{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:15px;padding:15px;height:fit-content;
+}
+.navbtn{
+  width:100%;display:block;text-align:left;
+  border:0;background:transparent;color:var(--muted);
+  padding:12px;border-radius:10px;margin-bottom:5px;
+}
+.navbtn.active,.navbtn:hover{background:#183252;color:white}
+.section{display:none}
+.section.active{display:block}
+.section-title{margin:5px 0 15px;font-size:20px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:16px;margin-bottom:12px;
+}
+.card h3{margin-top:0}
+.muted{color:var(--muted);line-height:1.6}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+.course-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+.course{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:15px;
+}
+.course-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.course-icon{font-size:26px}
+.course h3{font-size:16px;margin:6px 0}
+input,textarea,select{
+  width:100%;padding:12px;margin:6px 0 12px;
+  background:#081426;color:white;
+  border:1px solid var(--border);border-radius:9px;
+}
+textarea{min-height:100px;resize:vertical}
+.post{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:15px;margin-bottom:12px;
+}
+.post-head{
+  display:flex;justify-content:space-between;gap:8px;
+  color:var(--muted);font-size:12px;margin-bottom:8px;
+}
+.post-content{line-height:1.6;white-space:pre-wrap;margin:8px 0}
+.tag{color:var(--gold);font-size:12px;font-weight:bold}
+.level-pill{
+  background:#1c3859;color:#7cc0ff;border:1px solid #2b5485;
+  padding:3px 9px;border-radius:12px;font-size:11px;font-weight:bold;
+}
+.admin-badge{
+  display:inline-block;background:#3a2b0c;color:var(--gold);
+  border:1px solid var(--gold);padding:4px 10px;
+  border-radius:20px;font-size:12px;margin-bottom:12px;
+}
+.delete{color:#ff7777;background:none;border:0;padding:0;margin-top:8px;font-size:13px}
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:#0c192a;border-top:1px solid var(--border);
+  padding:8px 2px calc(8px + env(safe-area-inset-bottom));
+  z-index:10;justify-content:space-around;
+}
+.bottom-nav button{
+  background:none;border:0;color:var(--muted);
+  font-size:10px;padding:5px;
+}
+.bottom-nav button.active{color:var(--gold)}
+.bottom-nav span{display:block;font-size:20px;margin-bottom:3px}
+#toast{
+  position:fixed;bottom:85px;left:50%;
+  transform:translateX(-50%);
+  background:#1c3859;border:1px solid var(--blue);
+  padding:12px 18px;border-radius:10px;display:none;z-index:30;
+  text-align:center;font-size:14px;
+}
+@media(max-width:700px){
+  .layout{display:block}
+  .sidebar{display:none}
+  .bottom-nav{display:flex}
+  .course-grid{grid-template-columns:1fr}
+}
+</style>
 </head>
-<body class="auth-bg">
-  <!-- ALERTE CONNEXION INTERNET -->
-  <div id="networkBanner" class="hidden">⚠️ Hors connexion — Mode cache activé</div>
 
-  <!-- AUTHENTIFICATION -->
-  <div id="authSection" class="container" style="margin-top: 30px;">
-    <div class="card" style="padding: 24px 20px;">
-      <div style="text-align:center; margin-bottom:18px;">
-        <div style="font-size:2.5rem; margin-bottom:4px;">⚙️</div>
-        <h1 style="font-size:1.5rem; font-weight:800;">MecaTech Pro</h1>
-        <p style="color:var(--muted); font-size:0.9rem;">Espace Mécanique & Formation</p>
-      </div>
+<body>
 
-      <div id="authError" class="error-box hidden"></div>
+<!-- 1. ÉCRAN D'ACCUEIL ATELIER -->
+<div id="welcomeScreen">
+  <div class="welcome-card">
+    <div class="welcome-icon">🏎️</div>
+    <h1>MecaTech <span>PRO</span></h1>
+    <p class="welcome-sub">
+      Communauté & Diagnostic Génie Mécanique<br>
+      <strong>1BT • 2BT • 3BT</strong>
+    </p>
 
-      <form id="loginForm">
-        <h3>Connexion</h3>
-        <input type="email" id="loginEmail" placeholder="Adresse e-mail" autocomplete="email" required>
-        <input type="password" id="loginPassword" placeholder="Mot de passe" autocomplete="current-password" required>
-        <button type="submit" id="btnLogin">Se connecter</button>
-        <button type="button" class="admin-btn" onclick="quickAdminFill()">⚡ Remplissage rapide Admin</button>
-        <button type="button" class="secondary" onclick="showAuth('register')">Créer un compte élève</button>
-      </form>
+    <input id="entryName" placeholder="Ton Pseudo ou E-mail">
 
-      <form id="registerForm" class="hidden">
-        <h3>Inscription</h3>
-        <input type="text" id="regName" placeholder="Nom et Prénom" required>
-        <input type="email" id="regEmail" placeholder="Adresse e-mail" required>
-        <input type="password" id="regPassword" placeholder="Mot de passe (6 car. min)" minlength="6" required>
-        <button type="submit" id="btnRegister">S'inscrire</button>
-        <button type="button" class="secondary" onclick="showAuth('login')">Déjà inscrit ? Connexion</button>
-      </form>
+    <select id="entryLevel">
+      <option value="1BT">Niveau : 1ère Année BT (1BT)</option>
+      <option value="2BT" selected>Niveau : 2ème Année BT (2BT)</option>
+      <option value="3BT">Niveau : 3ème Année BT (3BT)</option>
+      <option value="TOUS">Tous les niveaux</option>
+    </select>
+
+    <button class="btn gold full" onclick="enterWorkshop()">
+      🚀 Entrer dans l'Atelier
+    </button>
+  </div>
+</div>
+
+<!-- 2. APPLICATION PRINCIPALE -->
+<div id="mainApp">
+
+<header>
+  <div class="brand">
+    <div class="logo">⚙️</div>
+    <div>
+      <h2>MecaTech PRO</h2>
+      <small id="headerLevelInfo">Atelier Génie Mécanique</small>
     </div>
   </div>
+  <div class="badge" id="headerStatus">VISITEUR</div>
+</header>
 
-  <!-- APPLICATION -->
-  <div id="appSection" class="hidden">
-    <header>
-      <div>
-        <h1>⚙️ MecaTech Pro</h1>
-        <small id="userInfo" style="color:#93c5fd; font-weight:600;"></small>
-      </div>
-      <button onclick="logout()" style="width:auto; padding:7px 14px; background:rgba(255,255,255,0.12); font-size:0.82rem; margin:0;">Quitter</button>
-    </header>
+<div class="hero">
+  <h3>La mécanique, ensemble. 🔧</h3>
+  <p>Supports de cours PDF par niveau, diagnostic et entraide technique.</p>
+  <button class="btn gold" onclick="navigate('courses')">📚 Cours PDF</button>
+  <button class="btn secondary" onclick="navigate('community')">🤝 Entraide</button>
+</div>
 
-    <div class="container">
-      <!-- ACTUS -->
-      <section id="postsTab" class="tab">
-        <div class="card">
-          <h3>Fil d'actualité</h3>
-          <form id="postForm">
-            <textarea id="postContent" rows="2" placeholder="Partager une information..." required></textarea>
-            <button type="submit">Publier</button>
-          </form>
-        </div>
-        <div id="postsList"></div>
-      </section>
+<div class="stats">
+  <div class="stat">
+    <strong id="courseCount">0</strong>
+    <small>Cours PDF</small>
+  </div>
+  <div class="stat">
+    <strong id="postCount">0</strong>
+    <small>Messages</small>
+  </div>
+  <div class="stat">
+    <strong id="activeLevelStat">2BT</strong>
+    <small>Niveau</small>
+  </div>
+</div>
 
-      <!-- COURS -->
-      <section id="coursesTab" class="tab hidden">
-        <div class="card staff-only hidden">
-          <h3>Nouveau Cours (Espace Admin/Formateur)</h3>
-          <form id="courseForm">
-            <input type="text" id="courseTitle" placeholder="Titre du module / cours" required>
-            <textarea id="courseDesc" rows="3" placeholder="Contenu du cours..." required></textarea>
-            <button type="submit">Publier le cours</button>
-          </form>
-        </div>
-        <div id="coursesList"></div>
-      </section>
+<div class="layout">
 
-      <!-- DOCUMENTS -->
-      <section id="documentsTab" class="tab hidden">
-        <div class="card staff-only hidden">
-          <h3>Ajouter une Ressource (Admin/Formateur)</h3>
-          <form id="documentForm">
-            <input type="text" id="docTitle" placeholder="Titre du document" required>
-            <input type="url" id="docUrl" placeholder="Lien (Google Drive, YouTube, PDF...)" required>
-            <textarea id="docDesc" rows="2" placeholder="Description courte"></textarea>
-            <button type="submit">Ajouter à la bibliothèque</button>
-          </form>
-        </div>
-        <div id="documentsList"></div>
-      </section>
+<aside class="sidebar">
+  <button class="navbtn active" onclick="navigate('courses')">📚 Cours PDF</button>
+  <button class="navbtn" onclick="navigate('community')">🤝 Communauté</button>
+  <button class="navbtn" onclick="navigate('library')">🧰 Bibliothèque</button>
+  <button class="navbtn" onclick="navigate('profile')">👤 Mon Compte</button>
+</aside>
 
-      <!-- CHAT -->
-      <section id="messagesTab" class="tab hidden">
-        <div class="card">
-          <select id="channel">
-            <option value="general">💬 Salon Général</option>
-            <option value="entraide">🔧 Entraide Technique</option>
-          </select>
-          <div id="messagesList" style="max-height: 52vh; overflow-y: auto; margin-bottom: 12px;"></div>
-          <form id="messageForm" style="display:flex; gap:8px;">
-            <input type="text" id="messageInput" placeholder="Écrire un message..." style="margin:0;" required>
-            <button type="submit" style="width:auto; padding:0 18px; margin:0;">Envoyer</button>
-          </form>
-        </div>
+<main>
 
+<!-- COURS PDF PAR NIVEAU -->
+<section id="courses" class="section active">
+  <h2 class="section-title">📚 Cours PDF par niveau</h2>
 
-      </section>
+  <!-- Formulaire visible uniquement quand tu es connecté avec professionnelmechanical@gmail.com -->
+  <div id="adminCourseBox" class="card" style="display:none; border-color: var(--gold);">
+    <h3>➕ Ajouter un cours PDF</h3>
+    <form id="courseUploadForm">
+      <label>Niveau d'étude</label>
+      <select id="courseLevel">
+        <option value="1BT">1ère Année BT (1BT)</option>
+        <option value="2BT">2ème Année BT (2BT)</option>
+        <option value="3BT">3ème Année BT (3BT)</option>
+      </select>
 
-      <!-- MEMBRES -->
-      <section id="membersTab" class="tab hidden">
-        <div id="membersList"></div>
-      </section>
-    </div>
+      <label>Titre du cours</label>
+      <input id="courseTitle" placeholder="Ex : Distribution et calage moteur" required>
 
-    <nav id="mainNav">
-      <button data-tab="postsTab" class="active"><span>📰</span>Actus</button>
-      <button data-tab="coursesTab"><span>📚</span>Cours</button>
-      <button data-tab="documentsTab"><span>📁</span>Docs</button>
-      <button data-tab="messagesTab"><span>💬</span>Chat</button>
-      <button data-tab="membersTab"><span>👥</span>Membres</button>
-    </nav>
+      <label>Matière / Domaine</label>
+      <select id="courseCat">
+        <option>Moteur thermique</option>
+        <option>Électricité automobile</option>
+        <option>Injection & diagnostic</option>
+        <option>Hydraulique</option>
+        <option>Freinage & Liaison au sol</option>
+        <option>Transmission</option>
+        <option>Construction mécanique / Dessin</option>
+        <option>Maintenance</option>
+      </select>
+
+      <label>Description rapide</label>
+      <input id="courseDesc" placeholder="Ex : Chapitre 2 - Schémas et exercices...">
+
+      <label>Fichier PDF</label>
+      <input id="courseFile" type="file" accept="application/pdf" required>
+
+      <button class="btn gold" type="submit" id="uploadBtn">📤 Publier le PDF</button>
+    </form>
   </div>
 
-  <script>
-    // =========================================================================
-    // 1. CONFIGURATION SUPABASE (À REMPLACER PAR VOS VRAIES CLÉS)
-    // Trouvez-les dans : Supabase > Project Settings > API
-    // =========================================================================
-    const SUPABASE_URL = 'https://supabase.co';
-    const SUPABASE_KEY = 'VOTRE_CLE_ANON_PUBLIC_EYJ...'; 
-    
-    // Email admin par défaut pour le bouton de remplissage rapide
-    const ADMIN_EMAIL = 'admin@mecatech.pro';
+  <!-- Filtres par niveau -->
+  <div class="filter-bar" id="levelFilters">
+    <button class="btn secondary" data-lvl="TOUS" onclick="filterLevel('TOUS')">Tous</button>
+    <button class="btn secondary" data-lvl="1BT" onclick="filterLevel('1BT')">1BT</button>
+    <button class="btn gold" data-lvl="2BT" onclick="filterLevel('2BT')">2BT</button>
+    <button class="btn secondary" data-lvl="3BT" onclick="filterLevel('3BT')">3BT</button>
+  </div>
 
-    let sb = null;
-    try {
-      if (!SUPABASE_URL.includes('VOTRE-ID-PROJET')) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  <div id="courseGrid" class="course-grid">
+    <div class="card">Chargement des cours...</div>
+  </div>
+</section>
+
+<!-- COMMUNAUTE -->
+<section id="community" class="section">
